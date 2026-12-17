@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bernal's X-ray camera</title>
+<meta name="claude:search" content="A working virtual copy of J. D. Bernal's 1928 oscillation-rotation X-ray diffraction camera. Turn the 3D brass and mahogany instrument, mount crystals such as rock salt or graphite, run the motor and watch the diffraction photograph build up. Measure spots with a Bernal chart and set a tilted crystal with the goniometer arcs. Also called a virtual diffractometer, photogoniometer or X-ray crystallography simulator.">
+<meta name="description" content="A working virtual copy of the 1928 X-ray diffraction camera used by J. D. Bernal. Mount a crystal, expose a plate, develop it and measure the spots.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600&family=Cabin+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: instrument bench on the left, photograph on the right, controls in a tray below, notes last */
+:root{
+  --bg:#e4e7e8; --panel:#f4f6f6; --ink:#1b2326; --muted:#566368; --line:#bcc6c9;
+  --accent:#17566b; --on-accent:#fff; --good:#2c6b3f; --stage1:#c3c9cc; --stage2:#8b9498;
+  --display:"Cabin Condensed","Gill Sans","Trebuchet MS",sans-serif; --body:"Cabin","Gill Sans","Trebuchet MS",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#13191c; --panel:#1d2528; --ink:#e6ebec; --muted:#9dabb0; --line:#39464b;
+  --accent:#7cc0d6; --on-accent:#0d1a1f; --good:#86cf9b; --stage1:#56636a; --stage2:#262f33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13191c; --panel:#1d2528; --ink:#e6ebec; --muted:#9dabb0; --line:#39464b;
+  --accent:#7cc0d6; --on-accent:#0d1a1f; --good:#86cf9b; --stage1:#56636a; --stage2:#262f33; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:30px} h2{font-size:20px} h3{font-size:16px}
+p{margin:0}
+header p{color:var(--muted);max-width:70ch;margin-top:4px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.stage{position:relative;min-height:520px;border-radius:4px;overflow:hidden;background:linear-gradient(var(--stage1),var(--stage2))}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.views{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.drive{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:12px;align-items:center;background:var(--panel);padding:10px 12px;border-radius:4px}
+.drive label{flex:1;min-width:0}
+.film{display:flex;flex-direction:column;gap:10px;background:var(--panel);border-radius:4px;padding:14px;min-width:0}
+.film .head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.sheet{position:relative;margin:auto;width:100%}
+.sheet.flat{max-width:500px}
+.sheet canvas{display:block;width:100%;border-radius:2px}
+#overlay{position:absolute;inset:0;height:100%;cursor:crosshair;touch-action:pan-y}
+#status{color:var(--muted);font-size:14px}
+dl.read{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0;border-top:1px solid var(--line);padding-top:10px}
+dl.read div{min-width:0} dt{font-size:13px;color:var(--muted);line-height:1.2} dd{margin:2px 0 0;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#layer{font-size:14px;color:var(--muted);min-height:42px}
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0;padding:10px 0 0;display:grid;gap:10px;align-content:start;min-width:0}
+legend{font:600 17px/1.2 var(--display);padding:0 8px 0 0}
+label{display:grid;gap:3px;font-size:14px;color:var(--muted)}
+label span{display:flex;justify-content:space-between;gap:8px} output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:7px 10px;min-height:38px}
+select{width:100%} input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
+button{cursor:pointer} button:hover{border-color:var(--accent)} button.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600;white-space:nowrap}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#through{font-size:14px;color:var(--muted)} #verdict{font-size:14px;min-height:21px} #verdict.good{color:var(--good);font-weight:600}
+.notes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;margin-top:12px}
+.notes section{display:grid;gap:14px;align-content:start}
+.notes p,.notes li{max-width:65ch} .notes ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.exp{display:grid;gap:6px;justify-items:start;border-top:1px solid var(--line);padding-top:12px}
+a{color:var(--accent)} [hidden]{display:none!important}
+@media(max-width:980px){.top,.notes{grid-template-columns:minmax(0,1fr)}.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{min-height:440px}}
+@media(max-width:540px){.wrap{padding:14px 16px 40px}.tray{grid-template-columns:minmax(0,1fr)}dl.read{grid-template-columns:repeat(3,minmax(0,1fr))}.drive{flex-wrap:wrap}.drive label{flex-basis:100%}.drive button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Bernal's X-ray camera</h1>
+  <p>A working copy of the 1928 oscillation-rotation camera used by J. D. Bernal. A pinhole beam strikes a turning crystal, and each set of atomic planes flashes spots onto the plate.</p>
+</header>
+
+<div class="top">
+  <div class="stage">
+    <canvas id="view" role="img" aria-label="3D model of the camera. Drag to turn it."></canvas>
+    <div class="views">
+      <button type="button" data-view="whole">Whole camera</button>
+      <button type="button" data-view="back">Other side</button>
+      <button type="button" data-view="crystal">Crystal</button>
+      <button type="button" data-view="drive">Motor</button>
+      <button type="button" data-zoom="0.8" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="1.25" aria-label="Zoom out">−</button>
+    </div>
+    <div class="drive">
+      <label for="phi"><span>Turn the spindle by hand <output id="phiOut"></output></span>
+        <input type="range" id="phi" min="0" max="360" step="0.1"></label>
+      <button type="button" class="main" id="run">Expose a fresh plate</button>
+    </div>
+  </div>
+
+  <div class="film">
+    <div class="head"><h2 id="filmTitle">Photograph</h2>
+      <div class="row"><button type="button" class="main" id="dev" hidden>Develop the plate</button>
+      <button type="button" id="chartBtn" aria-pressed="false">Bernal chart</button></div></div>
+    <div class="sheet flat" id="sheet">
+      <canvas id="film" role="img" aria-label="Simulated diffraction photograph"></canvas>
+      <canvas id="overlay"></canvas>
+    </div>
+    <p id="status" role="status"></p>
+    <dl class="read">
+      <div><dt>ξ from axis</dt><dd id="rXi">–</dd></div>
+      <div><dt>ζ along axis</dt><dd id="rZeta">–</dd></div>
+      <div><dt>2θ</dt><dd id="rTt">–</dd></div>
+      <div><dt>Spacing d</dt><dd id="rD">–</dd></div>
+      <div><dt>Planes hkl</dt><dd id="rHkl">–</dd></div>
+      <div><dt>Strength</dt><dd id="rI">–</dd></div>
+    </dl>
+    <p id="layer"></p>
+  </div>
+</div>
+
+<div class="tray">
+  <fieldset><legend>Crystal</legend>
+    <label for="crystal">Specimen<select id="crystal"></select></label>
+    <label for="axis">Direction along the spindle<select id="axis"></select></label>
+    <label for="size"><span>Crystal size <output id="sizeOut"></output></span><input type="range" id="size" min="0.1" max="0.8" step="0.05"></label>
+    <p id="through"></p>
+  </fieldset>
+  <fieldset><legend>Goniometer arcs</legend>
+    <label for="arc1"><span>Lower arc <output id="arc1Out"></output></span><input type="range" id="arc1" min="-15" max="15" step="0.1"></label>
+    <label for="arc2"><span>Upper arc <output id="arc2Out"></output></span><input type="range" id="arc2" min="-15" max="15" step="0.1"></label>
+    <div class="row"><button type="button" id="misset">Mount it crooked</button><button type="button" id="checkSet">Check my setting</button></div>
+    <p id="verdict" role="status"></p>
+  </fieldset>
+  <fieldset><legend>Motion</legend>
+    <label for="mode">Drive<select id="mode"><option value="rot">Full rotation</option><option value="osc">Oscillation</option></select></label>
+    <label for="osc0" class="osc"><span>Start angle <output id="osc0Out"></output></span><input type="range" id="osc0" min="0" max="355" step="1"></label>
+    <label for="range" class="osc"><span>Swing <output id="rangeOut"></output></span><input type="range" id="range" min="5" max="45" step="1"></label>
+    <label for="target">X-ray tube target<select id="target"></select></label>
+    <label for="beam">Beam<select id="beam"><option value="full">Unfiltered, the tube's full output</option><option value="filter">Filtered</option><option value="pure">Ideal, Kα only</option></select></label>
+  </fieldset>
+  <fieldset><legend>Camera</legend>
+    <label for="cam">Film<select id="cam"><option value="flat">Flat plate, as in 1928</option><option value="cyl">Cylindrical film</option></select></label>
+    <label for="dist" id="distRow"><span>Crystal to plate <output id="distOut"></output></span><input type="range" id="dist" min="40" max="100" step="1"></label>
+    <label for="dose"><span>Exposure <output id="doseOut"></output></span><input type="range" id="dose" min="0" max="3" step="0.05"></label>
+  </fieldset>
+</div>
+
+<div class="notes">
+  <section><h2>Five experiments</h2>
+    <div class="exp"><h3>Measure a crystal from its layer lines</h3>
+      <p>With rock salt standing on its cube edge, spots fall in rows above and below the beam. Point at any spot in the first row above the centre. Its ζ gives the repeat distance up the crystal, which should be close to 5.64 Å.</p>
+      <button type="button" data-exp="layers">Set up rock salt</button></div>
+    <div class="exp"><h3>See two ions look the same</h3>
+      <p>Sylvine is built like rock salt, but K⁺ and Cl⁻ both carry 18 electrons. X-rays barely tell them apart, so the odd-numbered rows almost vanish and the cell appears half its true size.</p>
+      <button type="button" data-exp="kcl">Swap in sylvine</button></div>
+    <div class="exp"><h3>Set a crooked crystal</h3>
+      <p>A freshly glued crystal is rarely straight, and its rows break up into scattered spots. Move the two arcs until the rows return, then check your setting.</p>
+      <button type="button" data-exp="crooked">Mount urea crooked</button></div>
+    <div class="exp"><h3>Find the Kβ ghosts</h3>
+      <p>An unfiltered tube also emits a weaker, shorter wavelength, Kβ. Each strong spot gains a faint twin closer to the centre, and the Bernal chart misreads it. Streaks through the strongest spots come from the tube's continuous white radiation. Point at a twin, then set the beam to filtered.</p>
+      <button type="button" data-exp="ghosts">Set up an unfiltered beam</button></div>
+    <div class="exp"><h3>Watch a crystal swallow its own X-rays</h3>
+      <p>Rock salt absorbs copper radiation strongly. In a 0.8 mm crystal, rays leaving forwards must cross the whole crystal and mostly die, while those thrown back escape from its near face. Point at the first spot beside the centre and note its strength. Then shrink the crystal to 0.1 mm, raise the exposure and read it again.</p>
+      <button type="button" data-exp="absorb">Mount a large rock salt crystal</button></div>
+  </section>
+  <section><h2>What is original and what is inferred</h2>
+    <ul>
+      <li><strong>From the surviving camera:</strong> every part you see, placed by scaling from the Science Museum's two photographs and its overall size. That includes the bridge-shaped bench, the arm that carries the plate stage, the two arcs, the motor and gears, the switch box and the three levelling screws.</li>
+      <li><strong>Missing link:</strong> the gearbox turns an off-centre disc, which looks like the cam that rocked the spindle. Neither photograph shows what joined them, so the model leaves that gap open.</li>
+      <li><strong>Inferred:</strong> exact dimensions, the fine divisions on the brass circle, and the height of the crystal head. The museum shows the head lowered on its rod. Here it is raised to meet the beam.</li>
+      <li><strong>Added:</strong> the cylindrical film, 114.6 mm across so that 1 mm equals 1°. It isn't on the photographed camera.</li>
+      <li><strong>Calculated:</strong> spot positions from the lattice and wavelength. Darkness comes from atomic scattering, thermal motion, polarisation, the Lorentz factor, absorption in the crystal and the plate's response to each wavelength. Kβ and white radiation use typical strengths for a 40 kV tube, since the settings used in 1928 aren't in the museum record.</li>
+      <li><strong>Simplified:</strong> the crystal absorbs as if it were a sphere sitting wholly in the beam. The plate is assumed to carry 2 mg of silver bromide per cm², and each X-ray quantum it stops counts equally.</li>
+      <li><strong>Liberties:</strong> the crystal is drawn several times too large, rays are visible, and exposing and developing take seconds. Changing a setting shows a calculated preview at once. Only a plate you expose yourself needs developing.</li>
+    </ul>
+    <p>Sources: <a href="https://collection.sciencemuseumgroup.org.uk/objects/co13268/j-d-bernals-x-ray-diffraction-camera-united-kingdom-1928">Science Museum Group, object 1963-44</a>, and Bernal's 1926 paper on <a href="https://doi.org/10.1098/rspa.1926.0143">interpreting rotation photographs</a>. The chart here is calculated from the geometry, not copied from his.</p>
+  </section>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="physics.js"></script>
+<script src="instrument.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
