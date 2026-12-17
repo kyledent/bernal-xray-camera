@@ -47,3 +47,7 @@ Run the checks by opening `/tests/`, or with `node tests/check.js`.
 Drawn with [three.js](https://threejs.org). The Bernal chart follows the method in J. D. Bernal, "On the interpretation of X-ray, single crystal, rotation photographs", [Proc. R. Soc. A (1926)](https://doi.org/10.1098/rspa.1926.0143). It is calculated here from the geometry.
 
 Built with [Claude Code](https://claude.com/claude-code).
+
+## Licence
+
+Copyright 2026 Kyle Dent. Licensed under the [Apache License 2.0](LICENSE).
